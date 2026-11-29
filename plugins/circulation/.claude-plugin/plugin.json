@@ -1,0 +1,18 @@
+{
+  "name": "circulation",
+  "description": "Simulate 0D blood circulation models with circulation: it checks the environment, asks what you want to simulate, proposes a model and a coupling route (including UFL code for a 3D mechanics solver), and builds and checks the simulation",
+  "author": {
+    "name": "Henrik Finsberg"
+  },
+  "homepage": "https://computationalphysiology.github.io/circulation",
+  "repository": "https://github.com/ComputationalPhysiology/circulation",
+  "license": "MIT",
+  "keywords": [
+    "cardiac",
+    "circulation",
+    "windkessel",
+    "lumped-parameter",
+    "pressure-volume",
+    "3D-0D-coupling"
+  ]
+}
