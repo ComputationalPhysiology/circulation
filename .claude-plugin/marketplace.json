@@ -1,0 +1,16 @@
+{
+  "name": "circulation",
+  "owner": {
+    "name": "Henrik Finsberg"
+  },
+  "metadata": {
+    "description": "Agent skill for circulation, lumped-parameter (0D) models of the cardiovascular system"
+  },
+  "plugins": [
+    {
+      "name": "circulation",
+      "source": "./plugins/circulation",
+      "description": "Simulate, calibrate and couple 0D circulation models with circulation (Regazzoni2020, Windkessel, Zenker, Bestel)"
+    }
+  ]
+}

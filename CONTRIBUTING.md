@@ -81,5 +81,17 @@ which will turn warnings into errors.
 For reference, please see the [github workflow](https://github.com/computationalphysiology/circulation/blob/main/.github/workflows/pages.yml) that is used for building the pages.
 
 
+## Agent skill
+
+`plugins/circulation/skills/circulation-simulation/` is an agent skill (Agent Skills format,
+packaged as a Claude Code plugin through `.claude-plugin/marketplace.json`). It names the
+package's models, parameters, state and variable names, `solve` options, the `.ode` file's
+components and parameters, and the examples. When you add, rename or remove one of these, update
+the skill: `tests/test_agent_skill.py` fails on stale names and checks the skill's
+code-generation recipe against gotranx. Numbers in the skill sit next to a
+`<!-- verified: ... -->` comment saying what was run; rerun those that a change affects. The plugin
+has no version on purpose: installs follow the repository's commits, so a release needs no change
+to it.
+
 ## Need help?
 If something is not working as expected, or you need help please file an [issue](https://github.com/computationalphysiology/circulation/issues/new/choose).
