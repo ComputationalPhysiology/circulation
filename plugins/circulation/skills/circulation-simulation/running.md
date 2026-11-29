@@ -24,7 +24,11 @@ history = model.solve(num_beats=10, dt=1e-3, dt_eval=None, method="forward_euler
   parameter set.
 - `initial_state` — a dict by state name or an array in `state_names()` order, e.g. the
   `model.state` of an earlier run to continue from it.
-- `checkpoint` — write the state files every this many seconds (0: only at the end).
+- `checkpoint` — write the state files every this many seconds. The count restarts at each
+  beat, and the files are also written at the first step of every beat and at the end, so
+  `checkpoint=0` (the default) still writes them once per beat with `num_beats` (once at the
+  start with `T`). For a long `num_beats` run that is many rewrites: use `T` if that matters.
+<!-- verified: ThreeElementWindkessel with a counting callback_save_state, checkpoint=0: num_beats=3 wrote 4 times, T=2.0 wrote 2 times; Regazzoni2020(callback_save_state=print) raises TypeError (scratch script) -->
 <!-- verified: Regazzoni2020 defaults, 5 beats at dt 1 ms: forward_euler 0.3 s SV 69.87, backward_euler 3.5 s 69.68, RK45 1.6 s 69.77, LSODA 1.0 s 69.72, BDF 1.7 s 69.70; T vs num_beats time seen by rhs measured in a scratch script (max 0.799 vs 31.999) -->
 
 ## The history
@@ -102,7 +106,7 @@ set (higher elastances, smaller compliances or inertances) may need a smaller `d
 Each model writes to its `outdir` (`results-regazzoni` for Regazzoni2020, `results` for the
 others, relative to the working directory): `parameters.json` and `initial_conditions.json` when
 it is built, and `state.txt`, `results_state.txt`, `results_var.txt`, `time.txt`,
-`state_names.txt`, `var_names.txt` at the end of `solve` (and at each checkpoint). Give every
+`state_names.txt`, `var_names.txt` at the end of `solve` (and during it, see `checkpoint` above). Give every
 model its own `outdir` (a `pathlib.Path`; a string raises `AttributeError`), or two runs
 overwrite each other's files.
 
@@ -117,6 +121,8 @@ everything: `logging.getLogger("circulation").setLevel(logging.WARNING)` after b
 `callback(model, i, t)` is called after every step, with the step number and the time; use it to
 record extra quantities or to advance another model. With `num_beats` its `t` lags by one step
 per beat (beat `k` starts at `k × (RR - dt)`); compute the time as `i * dt` if it matters.
-`callback_save_state` is called when the state files are written, and `reset_callback` when a
-step is retried after a `RuntimeError` raised in the right-hand side.
+`reset_callback` is called when a step is retried after a `RuntimeError` raised in the
+right-hand side. `callback_save_state(model)` is called whenever the state files are written,
+but only models that pass extra keywords on to the base class accept it (`ThreeElementWindkessel`
+and Zenker); `Regazzoni2020(callback_save_state=...)` raises `TypeError`.
 <!-- verified: callback times for 2 beats at dt 1 ms: (0, 0.0), (799, 0.799), (800, 0.799), (1599, 1.598) -->

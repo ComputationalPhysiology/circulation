@@ -141,11 +141,11 @@ parameters. The pattern of the package's `examples/optimize_healthy_baseline.py`
 - `scipy.optimize.minimize(..., method="Nelder-Mead")` with bounds.
 
 Expect hundreds of evaluations: minutes for a few parameters, much more for many. The examples stop
-at 20 iterations when the environment variable `CI` is set (in the docs build), where the
-pulmonary hypertension fit reaches RV 44/9 mmHg against a target of 60/10: stopped early, not
-converged. Report the final cost and which targets are met, and run the calibrated parameters for
+at 20 optimizer iterations when the environment variable `CI` is set (in the docs build), where
+the pulmonary hypertension fit reaches RV 44/9 mmHg against a target of 60/10: stopped early, not
+converged. (Their printed `Iter` counter counts cost evaluations, not optimizer iterations.) Report the final cost and which targets are met, and run the calibrated parameters for
 enough beats to check the result is periodic.
-<!-- verified: both examples read; their printed output from the docs build with CI=1 (healthy baseline final cost 0.83; PH RV 44/9 mmHg at iteration 30, target 60/10, "Maximum number of iterations has been exceeded") -->
+<!-- verified: both examples read; their printed output from the docs build with CI=1 (healthy baseline final cost 0.83; PH RV 44/9 mmHg at the last printed line, `Iter 30` = cost evaluation 30 within maxiter 20, target 60/10, "Maximum number of iterations has been exceeded") -->
 
 ## Other models' parameters
 

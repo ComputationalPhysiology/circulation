@@ -72,6 +72,8 @@ DELIBERATELY_WRONG_KEYS = {"HRR", "EA_typo"}
 # test checks that they still do not (fix the gotcha when the example is fixed).
 STALE_EXAMPLE_NAMES = {"bestel.activation_function", "bestel.default_parameters"}
 STALE_EXAMPLE_CALLS = {"Regazzoni2020(p_LV_func=...)"}
+# Calls the skill shows because they fail (a keyword the model does not accept).
+DELIBERATELY_WRONG_CALLS = {"Regazzoni2020(callback_save_state=...)"}
 
 
 def _marketplace() -> dict:
@@ -142,8 +144,11 @@ def _ode():
 
 
 def test_skill_uses_this_checkout():
-    """The names below are checked against the circulation this file sits next to."""
-    assert Path(circulation.__file__).resolve().parent == ROOT / "src" / IMPORT_NAME
+    """The names below are checked against the circulation this file sits next to. With a
+    non-editable install (tox, conda-build, wheels) or another worktree's editable install, they
+    are checked against that copy instead, so say so rather than fail."""
+    if Path(circulation.__file__).resolve().parent != ROOT / "src" / IMPORT_NAME:
+        pytest.skip(f"{IMPORT_NAME} is imported from {circulation.__file__}, not this checkout")
 
 
 def test_marketplace_manifest():
@@ -240,6 +245,8 @@ def test_skill_package_names_resolve():
     names = {n for span in _code_spans(_skill_text()) for n in re.findall(pattern, span)}
     names = {n for n in names if not re.search(r"\.(py|ode|md|toml)$", n)}
     assert names, f"the skill should name {IMPORT_NAME} objects"
+    missing = sorted(STALE_EXAMPLE_NAMES - names)
+    assert not missing, f"no longer quoted by the skill, remove from STALE_EXAMPLE_NAMES: {missing}"
     for name in STALE_EXAMPLE_NAMES:
         with pytest.raises((AttributeError, ImportError)):
             _resolve(name)
@@ -301,7 +308,7 @@ def _instance_attributes(cls: type) -> set[str]:
             source = inspect.getsource(klass)
         except (TypeError, OSError):
             continue
-        names |= set(re.findall(r"self\.(\w+)\s*(?:\[[^\]]*\])?\s*[:=]", source))
+        names |= set(re.findall(r"self\.(\w+)\s*(?:\[[^\]]*\])?\s*(?::|=(?!=))", source))
     return names
 
 
@@ -355,6 +362,7 @@ class _Checker(ast.NodeVisitor):
             return
         value = self._value(node.value)
         for name in names:
+            self.dicts.pop(name, None)  # no longer the literal it was bound to
             if value is None:
                 self.env.pop(name, None)  # rebound to something the checker cannot follow
             else:
@@ -478,11 +486,15 @@ def test_skill_python_uses_existing_api():
     skill's Python uses exists."""
     problems = []
     calls = 0
-    for source, tree in _snippets():
-        if source in STALE_EXAMPLE_CALLS:
+    expected_to_fail = STALE_EXAMPLE_CALLS | DELIBERATELY_WRONG_CALLS
+    snippets = _snippets()
+    missing = sorted(expected_to_fail - {source for source, _ in snippets})
+    assert not missing, f"no longer in the skill (reworded?), update the test: {missing}"
+    for source, tree in snippets:
+        if source in expected_to_fail:
             checker = _Checker()
             checker.visit(tree)
-            assert checker.problems, f"{source} works now: update the gotcha"
+            assert checker.problems, f"{source} works now: update the skill"
             continue
         checker = _Checker()
         checker.visit(tree)
